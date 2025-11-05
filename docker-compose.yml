@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  simulador-pagamento:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: simulador-pagamento
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - GCP_PROJECT_ID=${GCP_PROJECT_ID:-seu-projeto-gcp}
+      - GCP_BIGQUERY_DATASET=${GCP_BIGQUERY_DATASET:-processamento_pagamento}
+      - GCP_BIGQUERY_CREDENTIALS_LOCATION=${GCP_BIGQUERY_CREDENTIALS_LOCATION:-/app/credentials/service-account-key.json}
+      - GCP_BIGQUERY_TIMEOUT_SECONDS=${GCP_BIGQUERY_TIMEOUT_SECONDS:-300}
+    volumes:
+      - ${GCP_CREDENTIALS_PATH:-./credentials}:/app/credentials:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+

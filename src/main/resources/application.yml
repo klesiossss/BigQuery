@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: simulador-pagamento
+
+gcp:
+  project-id: seu-projeto-gcp
+  bigquery:
+    dataset: processamento_pagamento
+    timeout-seconds: 300
+    credentials:
+      location: /path/to/service-account-key.json
+
+logging:
+  level:
+    br.com.bigquery.integracao: INFO
+    com.google.cloud.bigquery: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
